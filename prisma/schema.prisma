@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id       @default(autoincrement())
+  email       String    @unique
+  firstName   String
+  lastName    String
+  Decks       Deck[]
+}
+
+model Deck {
+  id              Int       @id     @default(autoincrement())
+  createdBy       User      @relation(fields: [createdById], references: [id])
+  createdById     Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  // need relationship to cards
+}
+
+model Cluster {
+  id              Int       @id     @default(autoincrement())
+  name            String    @unique
+  sets            Set[]
+}
+
+model Set {
+  id              Int       @id     @default(autoincrement())
+  name            String    @unique
+  code            String    @unique
+  clusterId       Int
+  cluster         Cluster      @relation(fields: [clusterId], references: [id])
+  cards           Card[]
+}
+
+model Card {
+  id          Int         @id     @default(autoincrement())
+  fowId       String      @unique
+  name        String
+  type        String[]
+  race        String[]
+  cost        String?
+  colour      String[]
+  ATK         Int?
+  DEF         Int?
+  abilities   String[]
+  divinity    String?
+  flavour     String?
+  artists     String[]
+  rarity      String?
+
+  setId       Int
+  set         Set       @relation(fields: [setId], references: [id])
+}
